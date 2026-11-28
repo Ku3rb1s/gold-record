@@ -137,7 +137,6 @@
     "Keine Uhr – denk so lange nach, wie du willst.": "No clock – think as long as you like.",
     "Keine Vorschau": "No preview",
     "Kluger Abgang": "Smart exit",
-    "Kurze Töne bei richtig und falsch, Konfetti bei Gold, Platin und Diamant": "Short sounds for right and wrong, confetti at Gold, Platinum and Diamond",
     "Lautstärke": "Volume",
     "Leertaste": "Space",
     "Leicht": "Easy",
@@ -225,7 +224,6 @@
     "Tippe auf „Hinzufügen“.": "Tap “Add”.",
     "Tippe auf „Teilen“": "Tap “Share”",
     "Tippe auf die Platte, um abzuspielen": "Tap the record to play",
-    "Töne & Konfetti": "Sounds & confetti",
     "Töne aus": "Sounds off",
     "Top 10": "Top 10",
     "Top 40": "Top 40",
@@ -275,5 +273,7 @@
     "Abgeglichen · verwalten in der Jukebox": "Synced · manage it in the Jukebox",
     // Adventskalender
     "Aus dem Adventskalender": "From the Advent calendar",
+    // Töne und Vibration (Jukebox)
+    "Töne und Vibration stellst du in der Jukebox ein.": "You set sounds and vibration in the Jukebox.",
   },
 };

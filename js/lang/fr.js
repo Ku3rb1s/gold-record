@@ -137,7 +137,6 @@
     "Keine Uhr – denk so lange nach, wie du willst.": "Pas de chrono – réfléchis aussi longtemps que tu veux.",
     "Keine Vorschau": "Pas d’extrait",
     "Kluger Abgang": "Sortie maligne",
-    "Kurze Töne bei richtig und falsch, Konfetti bei Gold, Platin und Diamant": "Petits sons pour juste et faux, confettis à l’Or, au Platine et au Diamant",
     "Lautstärke": "Volume",
     "Leertaste": "Espace",
     "Leicht": "Facile",
@@ -225,7 +224,6 @@
     "Tippe auf „Hinzufügen“.": "Touche « Ajouter ».",
     "Tippe auf „Teilen“": "Touche « Partager »",
     "Tippe auf die Platte, um abzuspielen": "Touche le disque pour lancer la lecture",
-    "Töne & Konfetti": "Sons et confettis",
     "Töne aus": "Sons désactivés",
     "Top 10": "Top 10",
     "Top 40": "Top 40",
@@ -275,5 +273,7 @@
     "Abgeglichen · verwalten in der Jukebox": "Synchronisé · à gérer dans la Jukebox",
     // Adventskalender
     "Aus dem Adventskalender": "Du calendrier de l’Avent",
+    // Töne und Vibration (Jukebox)
+    "Töne und Vibration stellst du in der Jukebox ein.": "Les sons et la vibration se règlent dans la Jukebox.",
   },
 };

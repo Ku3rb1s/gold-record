@@ -137,7 +137,6 @@
     "Keine Uhr – denk so lange nach, wie du willst.": "Ingen klokke – tenk så lenge du vil.",
     "Keine Vorschau": "Ingen forhåndsvisning",
     "Kluger Abgang": "Smart exit",
-    "Kurze Töne bei richtig und falsch, Konfetti bei Gold, Platin und Diamant": "Korte lyder ved riktig og feil, konfetti ved Gull, Platina og Diamant",
     "Lautstärke": "Volum",
     "Leertaste": "Mellomrom",
     "Leicht": "Lett",
@@ -225,7 +224,6 @@
     "Tippe auf „Hinzufügen“.": "Trykk på «Legg til».",
     "Tippe auf „Teilen“": "Trykk på «Del»",
     "Tippe auf die Platte, um abzuspielen": "Trykk på platen for å spille",
-    "Töne & Konfetti": "Lyder og konfetti",
     "Töne aus": "Lyder av",
     "Top 10": "Topp 10",
     "Top 40": "Topp 40",
@@ -275,5 +273,7 @@
     "Abgeglichen · verwalten in der Jukebox": "Synkronisert · administreres i Jukebox",
     // Adventskalender
     "Aus dem Adventskalender": "Fra julekalenderen",
+    // Töne und Vibration (Jukebox)
+    "Töne und Vibration stellst du in der Jukebox ein.": "Lyder og vibrasjon stiller du inn i Jukeboxen.",
   },
 };

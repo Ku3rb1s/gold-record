@@ -137,7 +137,6 @@
     "Keine Uhr – denk so lange nach, wie du willst.": "Sin reloj: piensa todo lo que quieras.",
     "Keine Vorschau": "Sin avance",
     "Kluger Abgang": "Retirada inteligente",
-    "Kurze Töne bei richtig und falsch, Konfetti bei Gold, Platin und Diamant": "Sonidos cortos al acertar y fallar, confeti en Oro, Platino y Diamante",
     "Lautstärke": "Volumen",
     "Leertaste": "Espacio",
     "Leicht": "Fácil",
@@ -225,7 +224,6 @@
     "Tippe auf „Hinzufügen“.": "Toca «Añadir».",
     "Tippe auf „Teilen“": "Toca «Compartir»",
     "Tippe auf die Platte, um abzuspielen": "Toca el disco para reproducir",
-    "Töne & Konfetti": "Sonidos y confeti",
     "Töne aus": "Sonidos desactivados",
     "Top 10": "Top 10",
     "Top 40": "Top 40",
@@ -275,5 +273,7 @@
     "Abgeglichen · verwalten in der Jukebox": "Sincronizado · gestiónalo en la Jukebox",
     // Adventskalender
     "Aus dem Adventskalender": "Del calendario de Adviento",
+    // Töne und Vibration (Jukebox)
+    "Töne und Vibration stellst du in der Jukebox ein.": "Los sonidos y la vibración se ajustan en la Jukebox.",
   },
 };

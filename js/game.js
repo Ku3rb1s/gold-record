@@ -2,7 +2,7 @@
    Quiz-Leiter mit 15 Stufen: Jede richtige Antwort bringt eine Stufe höher, von der Kassette bis zum Diamanten.
    Gold (Stufe 5) und Platin (Stufe 10) sind sicher: Bei einem Fehler fällt man auf die letzte erreichte Sicherheitsstufe.
    Aussteigen geht jederzeit vor dem Antworten – dann bleibt die erreichte Stufe. */
-const APP_VERSION = '1.10.39', APP_DATE = '28.11.2026'; // bei jedem Update erhöhen + CHANGELOG.md ergänzen
+const APP_VERSION = '1.10.40', APP_DATE = '28.11.2026'; // bei jedem Update erhöhen + CHANGELOG.md ergänzen
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 
@@ -57,7 +57,9 @@ const LS = {
   get(k, d) { try { const v = localStorage.getItem('gr.' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
   set(k, v) { try { localStorage.setItem('gr.' + k, JSON.stringify(v)); } catch {} },
 };
-const opt = { pool: LS.get('pool', 'all'), diff: LS.get('diff', 'normal'), timer: LS.get('timer', 'on'), auto: LS.get('auto', true), sfx: LS.get('sfx', true), drama: LS.get('drama', true), vol: LS.get('vol', 80), muted: false };
+const opt = { pool: LS.get('pool', 'all'), diff: LS.get('diff', 'normal'), timer: LS.get('timer', 'on'), auto: LS.get('auto', true), drama: LS.get('drama', true), vol: LS.get('vol', 80), muted: false };
+// Töne gelten für alle Spiele und werden in der Jukebox eingestellt (Prefs in js/profile.js); Spannungs-Sounds bleiben hier
+Object.defineProperty(opt, 'sfx', { get: () => Prefs.sfx, enumerable: true });
 if (!POOL_NAMES[opt.pool]) opt.pool = 'all';
 if (!DIFF[opt.diff]) opt.diff = 'normal';
 if (!TIMER_NAMES[opt.timer]) opt.timer = 'on';
@@ -1133,7 +1135,7 @@ function renderStats() {
 
 /* ---------- Töne & Konfetti ---------- */
 let actx = null;
-const buzz = p => { try { if (opt.sfx && navigator.userActivation?.hasBeenActive) navigator.vibrate?.(p); } catch {} };
+const buzz = p => { try { if (Prefs.vib && navigator.userActivation?.hasBeenActive) navigator.vibrate?.(p); } catch {} };
 const DRAMA = new Set(['lock', 'tick', 'safe', 'win']);   // Spannungs-Sounds – eigener Schalter
 function sound(type) {
   if (!opt.sfx || opt.muted) return;
@@ -1212,10 +1214,9 @@ function toast(msg, ms = 3500) { const t = $('#toast'); t.textContent = msg; t.c
 /* ---------- Einstellungen ---------- */
 function renderSettings() {
   $('#setAuto').checked = !!opt.auto;
-  $('#setSfx').checked = !!opt.sfx;
   $('#setDrama').checked = !!opt.drama;
   $('#setDrama').disabled = !opt.sfx;
-  $('#subHelp').textContent = [opt.auto ? 'Autoplay an' : 'Autoplay aus', opt.sfx ? (opt.drama ? '' : 'Spannungs-Sounds aus') : 'Töne aus'].filter(Boolean).map(s => tx(s)).join(' · ');
+  $('#subHelp').textContent = [opt.auto ? 'Autoplay an' : 'Autoplay aus', opt.sfx && !opt.drama ? 'Spannungs-Sounds aus' : ''].filter(Boolean).map(s => tx(s)).join(' · ');
   $('#langSel').innerHTML = langOptions();
   const st = Sync.view('gr.stats', LS.get('stats', null)); // alle verbundenen Geräte zusammen
   $('#subStats').textContent = st?.games ? tx(st.games === 1 ? '{n} Spiel' : '{n} Spiele', { n: st.games }) + ' · ' + tx('Höchste Stufe') + ': ' + stageName(st.best) : tx('Noch keine Spiele');
@@ -1340,7 +1341,6 @@ $('#profEmoji').onclick = () => Profile.pick(e => { $('#profEmoji').textContent 
 $('#profName').oninput = () => Profile.set({ name: $('#profName').value });
 $('#profName').onkeydown = e => { if (e.key === 'Enter') $('#profName').blur(); };
 $('#setAuto').onchange = e => { opt.auto = e.target.checked; LS.set('auto', opt.auto); renderSettings(); };
-$('#setSfx').onchange = e => { opt.sfx = e.target.checked; LS.set('sfx', opt.sfx); renderSettings(); sound('ok'); };
 $('#setDrama').onchange = e => { opt.drama = e.target.checked; LS.set('drama', opt.drama); renderSettings(); sound('safe'); };
 $('#vol').oninput = e => { opt.vol = +e.target.value; opt.muted = false; LS.set('vol', opt.vol); applyVol(); };
 $('#volMute').onclick = () => { opt.muted = !opt.muted; applyVol(); };
