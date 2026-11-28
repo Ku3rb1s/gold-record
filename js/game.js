@@ -2,7 +2,7 @@
    Quiz-Leiter mit 15 Stufen: Jede richtige Antwort bringt eine Stufe höher, von der Kassette bis zum Diamanten.
    Gold (Stufe 5) und Platin (Stufe 10) sind sicher: Bei einem Fehler fällt man auf die letzte erreichte Sicherheitsstufe.
    Aussteigen geht jederzeit vor dem Antworten – dann bleibt die erreichte Stufe. */
-const APP_VERSION = '1.10.40', APP_DATE = '28.11.2026'; // bei jedem Update erhöhen + CHANGELOG.md ergänzen
+const APP_VERSION = '1.10.41', APP_DATE = '28.11.2026'; // bei jedem Update erhöhen + CHANGELOG.md ergänzen
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 
@@ -67,7 +67,7 @@ if (!TIMER_NAMES[opt.timer]) opt.timer = 'on';
 const cfg = () => G?.daily ? { pool: 'all', diff: 'normal', timer: 'on' } : opt;
 const bestKey = (p = opt.pool, d = opt.diff) => `best.${p}.${d}`;
 
-const modeLabel = () => G?.daily ? tx('Tägliche Challenge') + ' #' + dayNo(G.day)
+const modeLabel = () => G?.daily ? tx('Tägliche Challenge') + ' #' + dayNo(G.day) + (G.practice ? ' · ' + tx('Übung') : '')
   : [POOL_NAMES[opt.pool], DIFF_NAMES[opt.diff], TIMER_NAMES[opt.timer]].map(s => tx(s)).join(' · ');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -526,9 +526,11 @@ function applyVol() {
 
 /* ---------- Spiel ---------- */
 let G = null;
-async function startGame(daily = false, day = today()) {
+// practice: Übungsrunde mit den Fragen einer schon gespielten Tages-Challenge – zählt nirgends
+// (kein daily-Eintrag, keine Serie, kein Rekord, keine Statistik, keine Erfolge, keine Bestenliste)
+async function startGame(daily = false, day = today(), practice = false) {
   try { await loadData(); } catch { return toast(tx('Die Songliste konnte nicht geladen werden.')); }
-  if (daily && LS.get('daily.' + day)) {
+  if (daily && !practice && LS.get('daily.' + day)) {
     if (day !== today()) return showDaily(day);
     renderHome(); return toast(tx('Die heutige Challenge hast du schon gespielt – morgen gibt es neue Fragen.'));
   }
@@ -539,9 +541,10 @@ async function startGame(daily = false, day = today()) {
   const fileQs = daily ? await loadDailyFile(day) : null;
   if (daily && G && !G.ended && !$('#game').classList.contains('hidden')) return;   // inzwischen doppelt gestartet
   G = newRound(daily, day);
+  G.practice = daily && practice;
   if (fileQs) G.qs = fileQs; else buildQuestions(daily, day);
   // nur ein Versuch pro Tag – auch wenn man mittendrin abbricht
-  if (daily) LS.set('daily.' + day, { final: 0, row: '', done: false });
+  if (daily && !practice) LS.set('daily.' + day, { final: 0, row: '', done: false });
   show('game');
   nextQuestion();
 }
@@ -877,6 +880,7 @@ function endGame(how) {
   G.final = final; G.how = how;
   // Tägliche Challenge zählt nicht für die Rekorde je Einstellung, sondern wird für den Tag gemerkt
   const best = G.daily ? 0 : LS.get(bestKey(), 0), isBest = !G.daily && final > best;
+  const practice = !!G.practice;
   if (isBest) LS.set(bestKey(), final);
   // Fragen-Liste als Daten (so lässt sich das Ergebnis der Täglichen Challenge später nochmal zeigen)
   const items = G.log.map(({ Q, ok }) => {
@@ -888,21 +892,21 @@ function endGame(how) {
     return { t: Q.type, qv: Q.qv, id: sid, sub, img: Q.song ? cover(Q.song, 120) : r.s ? cover(r.s, 120) : '', ok, i: Q.i };
   });
   const res = { final, how, level: G.level, row: shareRow(), items, done: true };
-  if (G.daily) {
+  if (G.daily && !practice) {
     // nachgespielte Tage (Archiv) zählen nicht für die Serie
     res.late = G.day !== today();
     LS.set('daily.' + G.day, res);
     if (!res.late) { const dl = LS.get('dailyLog', {}); dl[G.day] = final; LS.set('dailyLog', dl); }
   }
-  recordStats(G);
-  res.ach = checkAch(G);
-  renderEnd(res, { daily: G.daily, day: G.day, best, isBest, label: modeLabel() });
+  // Übungsrunde zählt nirgends: keine Statistik, Diamanten, Bestenliste oder Erfolge
+  if (!practice) { recordStats(G); res.ach = checkAch(G); }
+  renderEnd(res, { daily: G.daily, practice, day: G.day, best, isBest, label: modeLabel() });
   if (final >= 5) confetti(final >= 15 ? 260 : 140);
 }
 function renderEnd(res, o) {
   const { final, how, level } = res;
   $('#endMode').textContent = o.label;
-  $('#endBest').textContent = o.daily ? '🔥 ' + streakTxt(dailyStreak()) : tx('Rekord: {s}', { s: stageName(Math.max(o.best, final)) });
+  $('#endBest').textContent = o.practice ? '#' + dayNo(o.day) + ' · ' + tx('Übung') : o.daily ? '🔥 ' + streakTxt(dailyStreak()) : tx('Rekord: {s}', { s: stageName(Math.max(o.best, final)) });
   $('#endMedal').textContent = MEDAL(final);
   $('#endStage').textContent = stageName(final);
   $('#endKick').textContent = final ? tx('Stufe {n} von 15', { n: final }) : tx('Leider');
@@ -913,7 +917,9 @@ function renderEnd(res, o) {
   $('#endAch').innerHTML = (res.ach || []).map(id => { const a = ACH.find(x => x[0] === id); return `<span class="ach-new">${a[1]} ${tx(a[2])}</span>`; }).join('');
   if (res.ach?.length) setTimeout(() => toast('🏅 ' + tx('Neuer Erfolg: {s}', { s: res.ach.map(id => tx(ACH.find(x => x[0] === id)[2])).join(', ') }), 3200), 600);
   $('#endNext').classList.toggle('hidden', !o.daily);
-  if (o.daily) $('#endNext').textContent = tx('Die nächste Challenge gibt es morgen.');
+  if (o.daily) $('#endNext').textContent = o.practice ? tx('Übungsrunde – zählt nicht') : tx('Die nächste Challenge gibt es morgen.');
+  // Nach einer Tages-Challenge (oder Übung): dieselben Fragen nochmal – zählt nicht. Sonst neue Runde.
+  $('#againTxt').textContent = o.daily ? tx('Nochmal spielen (zählt nicht)') : tx('Nochmal');
   $('#endList').innerHTML = (res.items || []).map(it => `<div class="cell ${it.id ? 'tap' : ''}" ${it.id ? `data-play="${it.id}"` : ''}><span class="pl-wrap">${it.img ? `<img class="pl-cover" src="${it.img}" alt="">` : '<span class="pl-cover">🎵</span>'}${it.id ? '<span class="pl-pp"><svg class="ic"><use href="#i-play"/></svg></span>' : ''}</span>
       <span class="grow">${esc(tx(TYPES[it.t].q, it.qv))}<span class="sub">${esc(it.sub)}</span></span><span class="trail ${it.ok ? 'ok' : 'zero'}">${it.ok ? '✓' : '✗'} ${it.i + 1}</span></div>`).join('');
   END = { res, o };
@@ -926,8 +932,9 @@ const shareRow = () => G.log.map(l => l.ok ? (SAFE.includes(l.Q.i + 1) ? '🟨' 
 const dayNo = d => Math.round((new Date(d + 'T12:00') - new Date('2026-11-07T12:00')) / 864e5) + 1;
 function shareText() {
   const { res, o } = END;
-  const head = o.daily ? `Gold Record #${dayNo(o.day)} – ${tx('Tägliche Challenge')}` : `Gold Record · ${o.label}`;
-  const st = o.daily && dailyStreak() > 1 ? '\n🔥 ' + streakTxt(dailyStreak()) : '';
+  const head = o.practice ? `Gold Record #${dayNo(o.day)} – ${tx('Übungsrunde – zählt nicht')}`
+    : o.daily ? `Gold Record #${dayNo(o.day)} – ${tx('Tägliche Challenge')}` : `Gold Record · ${o.label}`;
+  const st = o.daily && !o.practice && dailyStreak() > 1 ? '\n🔥 ' + streakTxt(dailyStreak()) : '';
   return `${head}\n${MEDAL(res.final)} ${stageName(res.final)} (${res.final}/15)\n${res.row}${st}\n${SITE}`;
 }
 // Ergebnis der heutigen Challenge nochmal zeigen
@@ -993,7 +1000,7 @@ function renderAch() {
   $('#achList').innerHTML = ACH.map(([id, ic, name, sub]) => `<div class="cell ach ${have[id] ? 'got' : 'locked'}"><span class="ach-ic">${have[id] ? ic : '🔒'}</span>
     <span class="grow">${tx(name)}<span class="sub">${tx(sub)}</span></span><span class="trail">${have[id] ? '✓' : ''}</span></div>`).join('');
 }
-const streakTxt = n => n === 1 ? tx('Serie: 1 Tag') : tx('Serie: {n} Tage', { n });
+const streakTxt = n => n === 1 ? tx('1 Tag in Folge') : tx('{n} Tage in Folge', { n });   // wie in allen Spielen
 // Tage in Folge, an denen die Tägliche Challenge gespielt wurde (bis heute bzw. gestern)
 function dailyStreak() {
   const dl = LS.get('dailyLog', {}), d = new Date();
@@ -1282,7 +1289,7 @@ $('#setTimer').onchange = e => { opt.timer = e.target.checked ? 'on' : 'off'; LS
 segPick('setDiff', v => { opt.diff = v; LS.set('diff', v); });
 $('#startBtn').onclick = () => startGame(false);
 $('#dailyHdr').onclick = () => { if (G && !G.ended) return; LS.get('daily.' + today()) ? showDaily() : startGame(true); };
-$('#againBtn').onclick = () => startGame(false);
+$('#againBtn').onclick = () => END?.o.daily ? startGame(true, END.o.day, true) : startGame(false);
 $('#answers').addEventListener('click', e => { const b = e.target.closest('.ans'); if (b && !b.disabled) choose(+b.dataset.k); });
 $('#qBox').addEventListener('click', e => {
   if (!G?.q?.song) return;
@@ -1302,10 +1309,11 @@ $('#endList').addEventListener('click', e => {
   playingId === id && !player.paused ? stop() : play(SONGS.find(s => s.id === id) || { id }, true);
 });
 /* Rückfrage im Stil des Spiels statt confirm() – liefert true (Bestätigen) oder false (Abbrechen, Esc, daneben tippen) */
-function ask(text, okLabel, danger = false) {
+function ask(text, okLabel, danger = false, title = '', noLabel = tx('Abbrechen')) {
   const d = $('#askDlg');
-  $('#askText').textContent = text;
+  $('#askText').innerHTML = (title ? `<b class="ask-title">${esc(title)}</b>` : '') + esc(text);
   $('#askOk').textContent = okLabel;
+  $('#askNo').textContent = noLabel;
   $('#askOk').classList.toggle('danger', danger);
   return new Promise(res => {
     const done = v => { d.onclose = null; if (d.open) d.close(); res(v); };
@@ -1318,8 +1326,13 @@ function ask(text, okLabel, danger = false) {
   });
 }
 const goHome = () => { stop(); stopTimer(); G = null; renderHome(); show('home'); };
+// Beenden (✕): eine gezählte Tages-Challenge fragt immer (auch bei Stufe 0) – sie ist danach verbraucht;
+// sonst (auch Übung) nur, wenn schon eine Stufe erreicht ist
 async function leave() {
-  if (G && !G.ended && G.level > 0 && !$('#game').classList.contains('hidden') && !(await ask(tx('Spiel beenden? Deine Stufe geht verloren.'), tx('Beenden'), true))) return;
+  if (G && !G.ended && !$('#game').classList.contains('hidden')) {
+    const counted = G.daily && !G.practice;
+    if ((counted || G.level > 0) && !(await ask(tx(counted ? 'Die heutige Challenge ist dann vorbei.' : 'Deine Stufe geht verloren.'), tx('Beenden'), true, tx('Runde beenden?'), tx('Weiterspielen')))) return;
+  }
   goHome();
 }
 $('#homeBtn').onclick = goHome;

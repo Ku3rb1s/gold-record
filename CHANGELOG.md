@@ -1,5 +1,10 @@
 # Neuerungen
 
+## 1.10.41 – 28.11.2026
+- Tägliche Challenge schon gespielt: Im Ergebnis gibt es „Nochmal spielen (zählt nicht)“ – dieselben 15 Fragen als Übung, die nirgends zählt
+- Beenden fragt bei der Täglichen Challenge immer erst nach (sie ist danach vorbei)
+- Serie heißt jetzt überall „… Tage in Folge“, wie in den anderen Spielen
+
 ## 1.10.40 – 28.11.2026
 - Töne und Vibration stellst du jetzt einmal in der Jukebox ein – für alle Spiele
 
