@@ -1,5 +1,8 @@
 # Neuerungen
 
+## 1.10.43 – 29.11.2026
+- Tägliche Challenge kurz vor Mitternacht begonnen und danach beendet: zählt jetzt für den Tag, an dem sie gestartet wurde (Serie bleibt)
+
 ## 1.10.42 – 29.11.2026
 - Platte antippen spielt jetzt die ganzen 30 Sekunden (wie in der iPhone-App) – die Blitzfrage bleibt bei 3 Sekunden
 

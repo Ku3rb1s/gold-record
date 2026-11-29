@@ -2,7 +2,7 @@
    Quiz-Leiter mit 15 Stufen: Jede richtige Antwort bringt eine Stufe höher, von der Kassette bis zum Diamanten.
    Gold (Stufe 5) und Platin (Stufe 10) sind sicher: Bei einem Fehler fällt man auf die letzte erreichte Sicherheitsstufe.
    Aussteigen geht jederzeit vor dem Antworten – dann bleibt die erreichte Stufe. */
-const APP_VERSION = '1.10.42', APP_DATE = '29.11.2026'; // bei jedem Update erhöhen + CHANGELOG.md ergänzen
+const APP_VERSION = '1.10.43', APP_DATE = '29.11.2026'; // bei jedem Update erhöhen + CHANGELOG.md ergänzen
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 
@@ -549,7 +549,8 @@ async function startGame(daily = false, day = today(), practice = false) {
   show('game');
   nextQuestion();
 }
-const newRound = (daily, day) => ({ daily, day, level: 0, used: new Set(), log: [], jokers: Object.fromEntries(JOKERS.map(k => [k, true])) });
+// late beim Start festlegen: über Mitternacht gespielt zählt noch für den Starttag
+const newRound = (daily, day) => ({ daily, day, late: !!daily && day !== today(), level: 0, used: new Set(), log: [], jokers: Object.fromEntries(JOKERS.map(k => [k, true])) });
 // Alle Fragen gleich zu Beginn bauen – bei der Täglichen Challenge mit dem Startwert des Tages.
 // Für Hörfragen gleich eine Ersatzfrage (Interpret) dazu, falls Deezer keine Hörprobe liefert – mit eigenem Startwert,
 // damit auch sie überall gleich ist (die 15 Fragen selbst bleiben genau wie vorher)
@@ -895,7 +896,7 @@ function endGame(how) {
   const res = { final, how, level: G.level, row: shareRow(), items, done: true };
   if (G.daily && !practice) {
     // nachgespielte Tage (Archiv) zählen nicht für die Serie
-    res.late = G.day !== today();
+    res.late = G.late;
     LS.set('daily.' + G.day, res);
     if (!res.late) { const dl = LS.get('dailyLog', {}); dl[G.day] = final; LS.set('dailyLog', dl); }
   }
