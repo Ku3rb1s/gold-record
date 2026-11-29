@@ -2,7 +2,7 @@
    Quiz-Leiter mit 15 Stufen: Jede richtige Antwort bringt eine Stufe höher, von der Kassette bis zum Diamanten.
    Gold (Stufe 5) und Platin (Stufe 10) sind sicher: Bei einem Fehler fällt man auf die letzte erreichte Sicherheitsstufe.
    Aussteigen geht jederzeit vor dem Antworten – dann bleibt die erreichte Stufe. */
-const APP_VERSION = '1.10.44', APP_DATE = '29.11.2026'; // bei jedem Update erhöhen + CHANGELOG.md ergänzen
+const APP_VERSION = '1.10.45', APP_DATE = '29.11.2026'; // bei jedem Update erhöhen + CHANGELOG.md ergänzen
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 
@@ -20,8 +20,8 @@ const THEME_MIN = 80;   // kleinere Themen sind nicht wählbar (zu wenige Songs 
    h0/h1 = Ähnlichkeit der falschen Antworten bei Frage 1 bzw. 15 (0 = zufällig, 1 = sehr ähnlich)
    f0/f1 = Anteil der bekanntesten Songs (nach Deezer-Rang), aus dem bei Frage 1 bzw. 15 gezogen wird */
 const DIFF = {
-  easy: { h0: 0, h1: .55, f0: .12, f1: .5 },
-  normal: { h0: 0, h1: 1, f0: .18, f1: 1 },
+  easy: { h0: 0, h1: .55, f0: .06, f1: .4 },
+  normal: { h0: 0, h1: 1, f0: .08, f1: 1 },
   hard: { h0: .35, h1: 1, f0: .4, f1: 1 },
 };
 const DIFF_NAMES = { easy: 'Leicht', normal: 'Normal', hard: 'Schwer' };
@@ -113,7 +113,8 @@ const lerp = (a, b, k) => a + (b - a) * k;
 // normalen Update im Zwischenspeicher des Handys. Bei GEÄNDERTEN Songdaten DATA_V erhöhen – sonst sieht man sie erst beim
 // übernächsten Öffnen (der Zwischenspeicher lädt sie im Hintergrund trotzdem nach, siehe sw.js).
 const DATA_V = 'd12';
-let SONGS = [], STREAMS = [], FAME = new Map(), GENRE = new Map(), FEAT = new Map();
+let SONGS = [], STREAMS = [], FAME = new Map(), SCORE = new Map(), GENRE = new Map(), FEAT = new Map();
+const byFame = (a, b) => (SCORE.get(b.id) || 0) - (SCORE.get(a.id) || 0) || a.id - b.id;
 async function loadData() {
   if (SONGS.length) return;
   const [a, b, x] = await Promise.all([
@@ -143,9 +144,17 @@ async function loadData() {
   // Dubletten mit anderer Schreibweise raus („Girls Just Wanna …“ = „Girls Just Want to …“) – der erste (geprüfte) Eintrag bleibt
   const seen = new Set();
   SONGS = [...a.songs, ...x.songs].filter(s => { const k = songKey(s.t, s.a); return !seen.has(k) && seen.add(k); });
-  // Bekanntheit 0 (größter Hit) … 1 (am wenigsten bekannt) nach Deezer-Rang
-  [...SONGS].sort((x, y) => (y.r || 0) - (x.r || 0)).forEach((s, i, all) => FAME.set(s.id, i / all.length));
   STREAMS = b.tracks.filter(t => t.streams).sort((x, y) => y.streams - x.streams);
+  // Bekanntheit: Der Deezer-Rang allein bevorzugt, was gerade läuft – ganz neue Songs, die kaum jemand kennt, galten sonst als
+  // größte Hits und kamen schon bei Frage 1. Darum zählen Milliarden-Streams (Spotify) und die geprüften Hits (songs.json) mit;
+  // Songs aus den letzten zwei Jahren ohne Milliarden-Streams und Playlist-Songs zählen weniger. (App: GRData.score – gleich halten!)
+  const billion = new Set(STREAMS.map(t => t.id)), newest = SONGS.reduce((m, s) => Math.max(m, s.y || 0), 0);
+  for (const s of SONGS) {
+    const b = billion.has(s.id);
+    SCORE.set(s.id, (s.r || 0) / 1e6 + (b ? .35 : 0) + (!s.ya ? .1 : 0) - (!b && s.y >= newest - 1 ? .25 : 0) - (s.pl && !b ? .1 : 0));
+  }
+  // 0 (größter Hit) … 1 (am wenigsten bekannt)
+  [...SONGS].sort(byFame).forEach((s, i, all) => FAME.set(s.id, i / all.length));
 }
 // Dubletten-Schlüssel (gleich wie scripts/songkey.js): ignoriert Schreibweisen, „The“, wanna/want to, Zusätze in Klammern usw.
 function songKey(t, a) {
@@ -192,12 +201,12 @@ const TYPES = {
 };
 // Fragearten mit Jahr brauchen geprüfte Jahre (songs.json), die anderen dürfen auch extra.json nutzen
 const NEEDS_YEAR = new Set(['year', 'oldest', 'newest', 'decade', 'fromyear', 'notdec']);
-const curve = i => Math.pow(i / 14, 1.4);
+const curve = i => Math.pow(i / 14, 1.6);   // steigt anfangs langsam: die ersten Fragen bleiben bei den ganz großen Hits
 const hOf = i => { const D = DIFF[cfg().diff]; return lerp(D.h0, D.h1, curve(i)); };
 // checked = nur Songs mit geprüftem Jahr (für Jahres- und Älteste-Fragen)
 function famePool(i, checked = false) {
   const D = DIFF[cfg().diff];
-  const all = poolOf(cfg().pool).filter(s => !checked || !s.ya).sort((a, b) => (b.r || 0) - (a.r || 0) || a.id - b.id);
+  const all = poolOf(cfg().pool).filter(s => !checked || !s.ya).sort(byFame);
   return all.slice(0, Math.max(60, Math.round(all.length * lerp(D.f0, D.f1, curve(i)))));
 }
 // Ähnlichste Kandidaten zuerst – bei leichten Fragen überdeckt Zufall die Ähnlichkeit
@@ -211,8 +220,10 @@ function pickTypes() {
   // Jahrzehnt nur am Anfang (leicht), 3-Sekunden-Intro erst ab Frage 8 (schwer)
   const ks = kinds();
   // „Jahr X“ und „NICHT aus den …ern“ sind eher schwer (ab Frage 5); „NICHT aus den …ern“ ergibt in einem Jahrzehnt-Thema keinen Sinn
+  // genaues Jahr ab Frage 3, fehlendes Wort ab 4, „NICHT von …“ ab 5, „meiste Streams“ ab 6 – schwere Arten nicht schon am Anfang
   const ok = (k, i) => !(k === 'decade' && (i > 6 || DEC[cfg().pool])) && !(k === 'flash' && i < 7)
-    && !((k === 'fromyear' || k === 'notdec') && i < 4) && !(k === 'notdec' && DEC[cfg().pool]);
+    && !((k === 'fromyear' || k === 'notdec') && i < 4) && !(k === 'notdec' && DEC[cfg().pool])
+    && !(k === 'year' && i < 2) && !(k === 'gap' && i < 3) && !(k === 'notby' && i < 4) && !(k === 'streams' && i < 5);
   const out = [];
   for (let i = 0; i < 15; i++) {
     let c = shuffle(ks.filter(k => k !== out[i - 1] && ok(k, i) && out.filter(x => x === k).length < 2));

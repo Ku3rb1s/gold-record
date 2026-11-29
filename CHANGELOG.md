@@ -1,5 +1,8 @@
 # Neuerungen
 
+## 1.10.45 – 29.11.2026
+- Fragen werden gleichmäßiger schwerer: Die ersten Fragen kommen nur noch aus echten Welthits (Milliarden-Streams, geprüfte Hits) – ganz neue, kaum bekannte Songs erst weiter oben; genaues Jahr, fehlendes Wort, „NICHT von …“ und „meiste Streams“ erst ab Frage 3–6
+
 ## 1.10.44 – 29.11.2026
 - Uhr hält an, wenn der Tab im Hintergrund ist; Tasten wirken nicht hinter der Rückfrage oder mit ⌘/Strg; „Stammgast“ zählt alle Geräte; nachgespielter Tag beim Abbruch als „nachgespielt“ markiert; Diamanten über mehrere Geräte richtig summiert
 
