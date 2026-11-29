@@ -12,7 +12,7 @@ const STAGES = ['Demo-Tape', 'Kassette', 'Mixtape', 'Single', 'Gold', 'Radio-Hit
 const SAFE = [5, 10];             // nach so vielen richtigen Antworten ist man sicher
 const MEDAL = n => n >= 15 ? '💎' : n >= 10 ? '💿' : n >= 5 ? '📀' : n >= 1 ? '📼' : '🎵';
 // Themen (Kategorien) für eine Runde. Jahrzehnte nur mit geprüftem Jahr (außer 2010er: dort zählen auch die neuen Hits),
-// Genres aus data/genres.json (Deezer, per scripts/build-genres.js) – fehlt die Datei, gibt es die Genre-Themen nicht
+// Genres aus data/genres.json (Deezer + geprüfte Liste scripts/genre-fix.js, per scripts/build-genres.js) – fehlt die Datei, gibt es die Genre-Themen nicht
 const POOL_NAMES = { all: 'Alle', intl: 'International', de: 'Deutsch', d70: '70er & älter', d80: '80er', d90: '90er', d00: '2000er', d10: '2010er & neuer',
   pop: 'Pop', rock: 'Rock', hiphop: 'Hip-Hop', dance: 'Dance & Electro', rnb: 'R&B & Soul' };
 const THEME_MIN = 80;   // kleinere Themen sind nicht wählbar (zu wenige Songs für 15 Fragen ohne Wiederholung)
@@ -112,7 +112,7 @@ const lerp = (a, b, k) => a + (b - a) * k;
 // Eigene Versionsnummer für die Songdaten (data/*.json), unabhängig von APP_VERSION: So bleiben die rund 375 KB bei einem
 // normalen Update im Zwischenspeicher des Handys. Bei GEÄNDERTEN Songdaten DATA_V erhöhen – sonst sieht man sie erst beim
 // übernächsten Öffnen (der Zwischenspeicher lädt sie im Hintergrund trotzdem nach, siehe sw.js).
-const DATA_V = 'd12';
+const DATA_V = 'd13';
 let SONGS = [], STREAMS = [], FAME = new Map(), SCORE = new Map(), GENRE = new Map(), FEAT = new Map();
 const byFame = (a, b) => (SCORE.get(b.id) || 0) - (SCORE.get(a.id) || 0) || a.id - b.id;
 async function loadData() {
