@@ -2,7 +2,7 @@
    Quiz-Leiter mit 15 Stufen: Jede richtige Antwort bringt eine Stufe höher, von der Kassette bis zum Diamanten.
    Gold (Stufe 5) und Platin (Stufe 10) sind sicher: Bei einem Fehler fällt man auf die letzte erreichte Sicherheitsstufe.
    Aussteigen geht jederzeit vor dem Antworten – dann bleibt die erreichte Stufe. */
-const APP_VERSION = '1.10.41', APP_DATE = '28.11.2026'; // bei jedem Update erhöhen + CHANGELOG.md ergänzen
+const APP_VERSION = '1.10.42', APP_DATE = '29.11.2026'; // bei jedem Update erhöhen + CHANGELOG.md ergänzen
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 
@@ -502,7 +502,8 @@ async function play(s, full = false, retry = true) {
 const preAudio = new Audio(); preAudio.preload = 'auto'; preAudio.muted = true;
 function preload(s) { if (s) previewOf(s).then(u => { preAudio.src = u; }).catch(() => {}); }
 function stop() { playingId = null; player.pause(); renderPlaying(); }
-function toggle(s) { playingId === s.id && !player.paused ? stop() : play(s, limit > SNIPPET && G?.q?.song === s); }
+// Antippen (Platte, Liste am Ende, Leertaste): die ganzen 30 s – wie in der App. Blitzfrage bleibt bei 3 s (play()).
+function toggle(s) { playingId === s.id && !player.paused ? stop() : play(s, true); }
 player.addEventListener('timeupdate', () => { if (player.currentTime >= limit) stop(); });
 player.addEventListener('ended', () => { playingId = null; renderPlaying(); });
 player.addEventListener('playing', renderPlaying);

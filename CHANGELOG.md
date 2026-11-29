@@ -1,5 +1,8 @@
 # Neuerungen
 
+## 1.10.42 – 29.11.2026
+- Platte antippen spielt jetzt die ganzen 30 Sekunden (wie in der iPhone-App) – die Blitzfrage bleibt bei 3 Sekunden
+
 ## 1.10.41 – 28.11.2026
 - Tägliche Challenge schon gespielt: Im Ergebnis gibt es „Nochmal spielen (zählt nicht)“ – dieselben 15 Fragen als Übung, die nirgends zählt
 - Beenden fragt bei der Täglichen Challenge immer erst nach (sie ist danach vorbei)
