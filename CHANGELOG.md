@@ -1,5 +1,8 @@
 # Neuerungen
 
+## 1.10.44 – 29.11.2026
+- Uhr hält an, wenn der Tab im Hintergrund ist; Tasten wirken nicht hinter der Rückfrage oder mit ⌘/Strg; „Stammgast“ zählt alle Geräte; nachgespielter Tag beim Abbruch als „nachgespielt“ markiert; Diamanten über mehrere Geräte richtig summiert
+
 ## 1.10.43 – 29.11.2026
 - Tägliche Challenge kurz vor Mitternacht begonnen und danach beendet: zählt jetzt für den Tag, an dem sie gestartet wurde (Serie bleibt)
 

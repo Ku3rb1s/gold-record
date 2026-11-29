@@ -2,7 +2,7 @@
    Quiz-Leiter mit 15 Stufen: Jede richtige Antwort bringt eine Stufe höher, von der Kassette bis zum Diamanten.
    Gold (Stufe 5) und Platin (Stufe 10) sind sicher: Bei einem Fehler fällt man auf die letzte erreichte Sicherheitsstufe.
    Aussteigen geht jederzeit vor dem Antworten – dann bleibt die erreichte Stufe. */
-const APP_VERSION = '1.10.43', APP_DATE = '29.11.2026'; // bei jedem Update erhöhen + CHANGELOG.md ergänzen
+const APP_VERSION = '1.10.44', APP_DATE = '29.11.2026'; // bei jedem Update erhöhen + CHANGELOG.md ergänzen
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 
@@ -545,7 +545,7 @@ async function startGame(daily = false, day = today(), practice = false) {
   G.practice = daily && practice;
   if (fileQs) G.qs = fileQs; else buildQuestions(daily, day);
   // nur ein Versuch pro Tag – auch wenn man mittendrin abbricht
-  if (daily && !practice) LS.set('daily.' + day, { final: 0, row: '', done: false });
+  if (daily && !practice) LS.set('daily.' + day, { final: 0, row: '', done: false, ...(day !== today() ? { late: true } : {}) });   // Archiv-Tag: „nachgespielt“ schon beim Start (Abgleich bevorzugt sonst diesen Platzhalter)
   show('game');
   nextQuestion();
 }
@@ -826,8 +826,9 @@ async function choose(k) {
   btns.forEach(b => b.disabled = true);
   if (k != null) { btns[k].classList.add('locked'); sound('lock'); buzz(15); }
   // Spannung: eingeloggte Antwort leuchtet kurz orange, dann die Auflösung
+  const g0 = G;
   await sleep(k == null ? 300 : 1300);
-  if (!G) return;
+  if (!G || G !== g0 || G.ended) return;   // inzwischen beendet oder neues Spiel gestartet
   const ok = k != null && Q.answers[k].ok;
   const right = Q.answers.findIndex(a => a.ok);
   btns[right].classList.add('right');
@@ -985,7 +986,7 @@ const ACH = [
   ['games25', '🎧', 'Stammgast', '25 Spiele gespielt'],
 ];
 function checkAch(g) {
-  const have = LS.get('ach', {}), st = LS.get('stats', { games: 0 }), right = g.log.filter(l => l.ok);
+  const have = LS.get('ach', {}), st = (typeof Sync !== 'undefined' && Sync.view('gr.stats', LS.get('stats', null))) || LS.get('stats', { games: 0 }), right = g.log.filter(l => l.ok);   // „Stammgast“: alle Geräte (wie die Statistik)
   const cond = {
     first: true, gold: g.final >= 5 || g.level >= 5, platin: g.level >= 10, diamond: g.how === 'win',
     nojoker: g.level >= 10 && !g.usedJokers, pure: g.how === 'win' && !g.usedJokers, hard: g.how === 'win' && cfg().diff === 'hard',
@@ -1375,7 +1376,8 @@ self.liveLang = () => {
   }
 };
 document.addEventListener('keydown', e => {
-  if ($('#game').classList.contains('hidden') || sheet.open || e.target.matches?.('input,select,textarea')) return;
+  if ($('#game').classList.contains('hidden') || sheet.open || $('#askDlg')?.open || e.target.matches?.('input,select,textarea')) return;
+  if (e.ctrlKey || e.metaKey || e.altKey) return;   // Browser-Kürzel (⌘1–4, Strg+A …) nicht als Antwort werten
   const n = '1234'.indexOf(e.key) + 1 || 'abcd'.indexOf(e.key.toLowerCase()) + 1;
   if (n && e.key.length === 1) { e.preventDefault(); choose(n - 1); }
   else if (e.code === 'Space') { e.preventDefault(); if (G?.q?.song) toggle(G.q.song); }
@@ -1387,6 +1389,15 @@ document.addEventListener('keydown', e => {
 applyVol(); renderHome();
 loadData().then(renderHome).catch(() => {});
 
+
+// Tab/App im Hintergrund (Anruf, Sperrbildschirm): Uhr anhalten – Unterbrechungen kosten keine Zeit
+let hiddenAt = 0;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { hiddenAt = performance.now(); return; }
+  if (!hiddenAt || !G) { hiddenAt = 0; return; }
+  const d = performance.now() - hiddenAt; hiddenAt = 0;
+  if (G.tEnd && !G.locked) G.tEnd += d;
+});
 // App über Nacht offen gelassen: beim Zurückkehren Challenge-Knopf und Startseite für den neuen Tag auffrischen
 let shownDay = today();
 document.addEventListener('visibilitychange', () => {
