@@ -28,6 +28,25 @@ const FIX = {
   547621: 1982,       // Dionne Warwick – Heartbreaker
   2010880097: 2022,   // Elton John & Britney Spears – Hold Me Closer
   517656772: 2012,    // Rihanna – Stay (Unapologetic)
+  // Jahres-Prüfung 30.11.2026 (Spiele-Hub/scripts/.cache/year-audit.md): Soundtrack-Erstausgaben, Best-of-Jahre
+  781563042: 1978,    // John Travolta – Summer Nights (Grease)
+  561875132: 1999,    // Phil Collins – You'll Be In My Heart (Tarzan)
+  561875042: 1999,    // Phil Collins – Son of Man (Tarzan)
+  1583147: 1974,      // Bob Marley & The Wailers – Lively Up Yourself (Natty Dread)
+  906584: 1981,       // Lionel Richie – Endless Love
+  3117931: 2003,      // Klaus Badelt – He's a Pirate (Fluch der Karibik)
+  5404527: 1983,      // Cyndi Lauper – Girls Just Wanna Have Fun
+  11971233: 1964,     // The Animals – House Of The Rising Sun
+  3159907: 2006,      // Herbert Grönemeyer – Zeit, dass sich was dreht (WM 2006)
+  87964283: 2014,     // Fall Out Boy – Immortals (Baymax 2014)
+  647297732: 2013,    // Ed Sheeran – I See Fire (Der Hobbit 2013)
+  136864450: 2016,    // Alessia Cara – How Far I'll Go (Vaiana 2016)
+  92872156: 2014,     // Fall Out Boy – Centuries (Single 2014)
+  92826786: 2014,     // The Weeknd – Earned It (Single 2014)
+  80538208: 1984,     // Patti LaBelle – Stir It Up (Beverly Hills Cop 1984)
+  2114570: 1998,      // Metallica – Whiskey In The Jar (Garage Inc. 1998)
+  10392073: 1991,     // George Michael & Elton John – Don't Let the Sun Go Down on Me (Single 1991)
+  440252642: 2005,    // Daddy Yankee – Rompe (2005)
 };
 function writeYears() {
   const out = {}; let ok = 0, late = 0, none = 0;

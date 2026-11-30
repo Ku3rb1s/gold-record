@@ -1,5 +1,8 @@
 # Neuerungen
 
+## 1.10.46 – 30.11.2026
+- 18 Erscheinungsjahre korrigiert, die von Best-of-Alben oder späten Soundtrack-Neuausgaben kamen (z. B. „Summer Nights“ 1978 statt 1998, „You'll Be In My Heart“ 1999 statt 2018)
+
 ## 1.10.45 – 29.11.2026
 - Fragen werden gleichmäßiger schwerer: Die ersten Fragen kommen nur noch aus echten Welthits (Milliarden-Streams, geprüfte Hits) – ganz neue, kaum bekannte Songs erst weiter oben; genaues Jahr, fehlendes Wort, „NICHT von …“ und „meiste Streams“ erst ab Frage 3–6
 

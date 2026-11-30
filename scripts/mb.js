@@ -42,7 +42,8 @@ function recYear(rec) {
   const rels = (rec.releases || []).filter(r => !/bootleg|pseudo|withdrawn|promotion/i.test(r.status || ''));
   const orig = rels.filter(r => {
     const g = r['release-group'] || {}, sec = g['secondary-types'] || [];
-    return !sec.some(t => /compilation|live|remix|dj-mix|soundtrack|interview|demo|mixtape/i.test(t));
+    // Soundtracks zählen: viele Songs erschienen zuerst auf dem Film-Soundtrack (Grease, Tarzan …) – sonst bliebe nur eine späte Neuausgabe
+    return !sec.some(t => /compilation|live|remix|dj-mix|interview|demo|mixtape/i.test(t));
   });
   const ys = orig.map(r => parseInt(r.date)).filter(y => y >= 1900);
   return ys.length ? Math.min(...ys) : NaN;
