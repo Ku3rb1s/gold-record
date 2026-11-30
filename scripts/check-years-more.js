@@ -47,6 +47,7 @@ const FIX = {
   2114570: 1998,      // Metallica – Whiskey In The Jar (Garage Inc. 1998)
   10392073: 1991,     // George Michael & Elton John – Don't Let the Sun Go Down on Me (Single 1991)
   440252642: 2005,    // Daddy Yankee – Rompe (2005)
+  82487070: 1997,     // Diddy (Puff Daddy) – I'll Be Missing You (1997; Deezer: Remaster)
 };
 function writeYears() {
   const out = {}; let ok = 0, late = 0, none = 0;
