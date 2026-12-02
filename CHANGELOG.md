@@ -1,5 +1,10 @@
 # Neuerungen
 
+## 1.10.47 – 02.12.2026
+- Tages-Challenge: die Serie zählt ab dem Start (auch bei Abbruch oder Neuladen)
+- Diamanten für die Bestenliste nur bei Songauswahl „Alle“
+- Aussteigen, während die nächste Hörfrage lädt: keine Frage und kein Ton mehr danach; „Weiter“ doppelt tippen startet nicht zwei Fragen
+
 ## 1.10.46 – 30.11.2026
 - 18 Erscheinungsjahre korrigiert, die von Best-of-Alben oder späten Soundtrack-Neuausgaben kamen (z. B. „Summer Nights“ 1978 statt 1998, „You'll Be In My Heart“ 1999 statt 2018)
 

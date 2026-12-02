@@ -2,7 +2,7 @@
    Quiz-Leiter mit 15 Stufen: Jede richtige Antwort bringt eine Stufe höher, von der Kassette bis zum Diamanten.
    Gold (Stufe 5) und Platin (Stufe 10) sind sicher: Bei einem Fehler fällt man auf die letzte erreichte Sicherheitsstufe.
    Aussteigen geht jederzeit vor dem Antworten – dann bleibt die erreichte Stufe. */
-const APP_VERSION = '1.10.46', APP_DATE = '30.11.2026'; // bei jedem Update erhöhen + CHANGELOG.md ergänzen
+const APP_VERSION = '1.10.47', APP_DATE = '02.12.2026'; // bei jedem Update erhöhen + CHANGELOG.md ergänzen
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 
@@ -557,6 +557,8 @@ async function startGame(daily = false, day = today(), practice = false) {
   if (fileQs) G.qs = fileQs; else buildQuestions(daily, day);
   // nur ein Versuch pro Tag – auch wenn man mittendrin abbricht
   if (daily && !practice) LS.set('daily.' + day, { final: 0, row: '', done: false, ...(day !== today() ? { late: true } : {}) });   // Archiv-Tag: „nachgespielt“ schon beim Start (Abgleich bevorzugt sonst diesen Platzhalter)
+  // Serie: der Tag zählt ab dem Start (wie „gespielt“) – auch wenn abgebrochen, neu geladen oder von iOS beendet wird; das Ende trägt die Punkte ein
+  if (daily && !practice && day === today()) { const dl = LS.get('dailyLog', {}); if (!(day in dl)) { dl[day] = 0; LS.set('dailyLog', dl); } }
   show('game');
   nextQuestion();
 }
@@ -620,12 +622,16 @@ const safeOf = n => SAFE.filter(s => s <= n).pop() || 0;
 const stageName = n => n ? tx(STAGES[n - 1]) : tx('Noch keine Stufe');
 
 async function nextQuestion(Q = G.qs[G.level]) {
-  const i = G.level;
+  const i = G.level, g0 = G;
+  if (G.loading) return;   // „Weiter“ doppelt getippt, während die Hörprobe lädt
+  G.loading = true;
+  $('#after').innerHTML = '';   // „Weiter“/„Aussteigen“ der letzten Frage weg, solange die nächste lädt
   // Hörfrage ohne Hörprobe (Deezer liefert keine) → andere Frage
   if (TYPES[Q.type].blind) {
     try { await previewOf(Q.song); } catch { Q = Q.alt || makeQuestion(i, 'artist'); }
   }
-  if (!G) return;
+  g0.loading = false;
+  if (!G || G !== g0 || G.ended) return;   // inzwischen ausgestiegen oder neues Spiel – keine Frage und kein Ton mehr
   G.q = Q; G.locked = false; G.hidden = new Set(); G.poll = null;
   $('#helpBox').innerHTML = '';
   if (Q.song) previewOf(Q.song).catch(() => {});
@@ -1102,6 +1108,9 @@ function recordStats(g) {
   st.games++; st.best = Math.max(st.best, g.final); st.jokers += g.usedJokers || 0;
   if (g.how === 'win') {
     st.wins++;
+  }
+  // Diamanten (Bestenliste „Highscores“) nur bei Songauswahl „Alle“ – sonst wären die Werte nicht vergleichbar
+  if (g.how === 'win' && cfg().pool === 'all') {
     const dia = LS.get('diamonds', null) || { games: 0 }, d = cfg().diff;
     dia[d] = (dia[d] || 0) + 1; dia.games = (dia.games || 0) + 1;
     LS.set('diamonds', dia);
