@@ -2,6 +2,9 @@
 
 ## 1.10.48 – 03.12.2026
 - Jahr korrigiert: „Heads High“ (Mr. Vegas) 1998 und „Ring The Alarm“ (Tenor Saw) 1985 statt 1900
+- Diamanten für die Bestenliste nur mit Zeitlimit und nicht für nachgespielte Tage
+- Uhr steht, solange „Runde beenden?“ offen ist
+- Jahresfrage: Antworten bis zum aktuellen Jahr (nicht fest 2026)
 
 ## 1.10.47 – 02.12.2026
 - Tages-Challenge: die Serie zählt ab dem Start (auch bei Abbruch oder Neuladen)

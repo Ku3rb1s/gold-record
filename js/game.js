@@ -266,7 +266,7 @@ function makeQuestion(i, type) {
     // Abstand der Jahreszahlen: anfangs 8 Jahre, zum Schluss 1 Jahr
     const step = Math.max(1, Math.round(lerp(8, 1, h)));
     // Jahre rund um das richtige, nicht in der Zukunft
-    const near = [-1, 1, -2, 2, -3, 3, -4, 4, -5, -6].map(k => subj.y + k * step).filter(y => y >= 1940 && y <= 2026);
+    const near = [-1, 1, -2, 2, -3, 3, -4, 4, -5, -6].map(k => subj.y + k * step).filter(y => y >= 1940 && y <= new Date().getFullYear());
     const ys = shuffle(near.slice(0, 6)).slice(0, 3);
     Q.answers = [subj.y, ...ys].sort((a, b) => a - b).map(y => ({ y, ok: y === subj.y }));
   } else if (type === 'decade') {
@@ -811,6 +811,9 @@ function startTimer() {
   if (!G || G.locked || G.tEnd || !G.tTotal) return;
   clearTimeout(timerFallback);
   G.tEnd = performance.now() + G.tTotal;
+  runTimer();
+}
+function runTimer() {
   const step = now => {
     if (!G || G.locked) return;
     const left = G.tEnd - now;
@@ -1109,8 +1112,9 @@ function recordStats(g) {
   if (g.how === 'win') {
     st.wins++;
   }
-  // Diamanten (Bestenliste „Highscores“) nur bei Songauswahl „Alle“ – sonst wären die Werte nicht vergleichbar
-  if (g.how === 'win' && cfg().pool === 'all') {
+  // Diamanten (Bestenliste „Highscores“) nur bei Songauswahl „Alle“ und mit Zeitlimit – sonst wären die Werte nicht vergleichbar;
+  // nachgespielte Tage zählen nicht
+  if (g.how === 'win' && cfg().pool === 'all' && cfg().timer !== 'off' && !g.late) {
     const dia = LS.get('diamonds', null) || { games: 0 }, d = cfg().diff;
     dia[d] = (dia[d] || 0) + 1; dia.games = (dia.games || 0) + 1;
     LS.set('diamonds', dia);
@@ -1354,7 +1358,13 @@ const goHome = () => { stop(); stopTimer(); G = null; renderHome(); show('home')
 async function leave() {
   if (G && !G.ended && !$('#game').classList.contains('hidden')) {
     const counted = G.daily && !G.practice;
-    if ((counted || G.level > 0) && !(await ask(tx(counted ? 'Die heutige Challenge ist dann vorbei.' : 'Deine Stufe geht verloren.'), tx('Beenden'), true, tx('Runde beenden?'), tx('Weiterspielen')))) return;
+    if (counted || G.level > 0) {
+      // Uhr steht, solange die Rückfrage offen ist (wie bei Hit or Miss und Older or Newer)
+      const g = G, paused = g.tEnd && !g.locked ? performance.now() : 0;
+      if (paused) cancelAnimationFrame(timerRaf);
+      const quit = await ask(tx(counted ? 'Die heutige Challenge ist dann vorbei.' : 'Deine Stufe geht verloren.'), tx('Beenden'), true, tx('Runde beenden?'), tx('Weiterspielen'));
+      if (!quit) { if (paused && G === g && !g.ended && !g.locked) { g.tEnd += performance.now() - paused; runTimer(); } return; }
+    }
   }
   goHome();
 }
