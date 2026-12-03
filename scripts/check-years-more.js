@@ -22,6 +22,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 // Von Hand korrigiert (MusicBrainz lag daneben)
 const FIX = {
   136338504: 1984,    // Metallica – For Whom the Bell Tolls (Ride the Lightning)
+  6705627: 1998,      // Mr. Vegas – Heads High (Deezer: Platzhalter-Jahr 1900)
+  3671092: 1985,      // Tenor Saw – Ring The Alarm (Deezer: Platzhalter-Jahr 1900)
   1574668: 2006,      // Rihanna – We Ride (A Girl Like Me)
   3215956841: 2025,   // LISA – Born Again
   98975170: 2015,     // Chris Stapleton – Tennessee Whiskey (Traveller)

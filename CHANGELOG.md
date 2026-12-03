@@ -1,5 +1,8 @@
 # Neuerungen
 
+## 1.10.48 – 03.12.2026
+- Jahr korrigiert: „Heads High“ (Mr. Vegas) 1998 und „Ring The Alarm“ (Tenor Saw) 1985 statt 1900
+
 ## 1.10.47 – 02.12.2026
 - Tages-Challenge: die Serie zählt ab dem Start (auch bei Abbruch oder Neuladen)
 - Diamanten für die Bestenliste nur bei Songauswahl „Alle“
