@@ -84,6 +84,8 @@ const deWord = /\b(ich|du|der|die|das|und|nicht|ein|eine|mein|dein|wir|ist|mit|f
   for (const o of tracks.values()) {
     const al = cache.album[o.al] || {};
     let y = al.y || 0;
+    // Platzhalter-Datum bei Deezer (z. B. 1900): geprüftes Jahr aus data/years.json, sonst Song weglassen
+    if (y && y < 1930) { let fix = 0; try { fix = JSON.parse(fs.readFileSync(path.join(root, 'data/years.json'), 'utf8'))[o.id] || 0; } catch {} y = fix; }
     // Jahrzehnt-Playlist: liegt das Albumjahr außerhalb (Best-of), grob die Mitte des Jahrzehnts nehmen
     if (o.hint && (y < o.hint || y > o.hint + 9)) y = o.hint + 5;
     if (!y) continue;
