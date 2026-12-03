@@ -74,6 +74,7 @@ const deWord = /\b(ich|du|der|die|das|und|nicht|ein|eine|mein|dein|wir|ist|mit|f
   for (const o of tracks.values()) {
     if (o.al && !(o.al in cache.album)) {
       const d = await get(`https://api.deezer.com/album/${o.al}`);
+      if (!d || d.error || !d.id) continue;   // Fehler/kein Netz: nicht als „ohne Jahr“ merken – nächstes Mal neu fragen
       cache.album[o.al] = { y: +(String(d.release_date || '').slice(0, 4)) || 0, g: d.genre_id ?? -1 };
       if (++n % 100 === 0) { fs.writeFileSync(cacheF, JSON.stringify(cache)); console.log(n); }
       await sleep(140);

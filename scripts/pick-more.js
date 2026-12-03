@@ -48,6 +48,8 @@ for (const o of tracks.values()) {
   if (o.r < (de ? 180000 : 350000)) { drop('zu unbekannt'); continue; }
   const al = cache.album[o.al] || {};
   let y = al.y || 0;
+  // Platzhalter-Datum bei Deezer (z. B. 1900): geprüftes Jahr aus data/years.json, sonst weglassen
+  if (y && y < 1930) { let fix = 0; try { fix = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'years.json'), 'utf8'))[o.id] || 0; } catch {} y = fix; }
   const hint = qs.map(q => HINT[q]).find(Boolean);
   if (hint && (y < hint || y > hint + 9)) y = hint + 5;
   if (!y) { drop('kein Jahr'); continue; }

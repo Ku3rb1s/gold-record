@@ -28,13 +28,13 @@ const MAP = { 132: 'pop', 116: 'hiphop', 152: 'rock', 85: 'rock', 464: 'rock', 1
   for (const s of songs) {
     if (!(s.id in cache.track)) {
       const d = await get(`https://api.deezer.com/track/${s.id}`);
-      cache.track[s.id] = d.album?.id || 0;
+      if (d && !d.error) cache.track[s.id] = d.album?.id || 0;   // Fehler nicht merken (sonst nie wieder gefragt)
       await sleep(130);
     }
     const al = cache.track[s.id];
     if (al && !(al in cache.album)) {
       const d = await get(`https://api.deezer.com/album/${al}`);
-      cache.album[al] = d.genre_id ?? (d.genres?.data?.[0]?.id ?? -1);
+      if (d && !d.error) cache.album[al] = d.genre_id ?? (d.genres?.data?.[0]?.id ?? -1);
       await sleep(130);
     }
     if (++n % 100 === 0) { fs.writeFileSync(cacheF, JSON.stringify(cache)); console.log(n); }
