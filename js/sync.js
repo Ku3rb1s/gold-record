@@ -25,14 +25,14 @@ const Sync = (() => {
     [/^(mq|hub)\.(theme|lang)$/, 'latest'],
     [/^hub\.order$/, 'latest'],                     // eigene Reihenfolge der Spiele in der Jukebox
     [/^(mq|oon)\.best2\./, 'max'],
-    [/^(gr|hom)\.best\./, 'max'],
+    [/^(gr|hom|ht)\.best\./, 'max'],
     [/^mq\.dailyBest$/, 'max'],
     [/^mq\.daily$/, 'days'],
-    [/^(gr|hom)\.daily\.\d{4}-\d{2}-\d{2}$/, 'day'],
-    [/^(gr|hom)\.dailyLog$/, 'mapmax'],
-    [/^(gr|mq|hom)\.ach$/, 'union'],
+    [/^(gr|hom|ht)\.daily\.\d{4}-\d{2}-\d{2}$/, 'day'],
+    [/^(gr|hom|ht)\.dailyLog$/, 'mapmax'],
+    [/^(gr|mq|hom|ht)\.ach$/, 'union'],
     [/^gr\.top$/, 'top'],
-    [/^(mq|oon|gr|hom)\.stats$/, 'device'],
+    [/^(mq|oon|gr|hom|ht)\.stats$/, 'device'],
     [/^gr\.diamonds$/, 'device'],                   // Diamanten je Schwierigkeit (je Gerät gezählt, zusammengezählt angezeigt)
     [/^gr\.diaStart$/, 'mapmax'],                   // Startwert der Diamanten aus der Zeit davor (für alle Geräte gleich)
     [/^ot\.(stars|stars2|astars)$/, 'mapmax'],      // On Tour: Sterne je Station (Haupt-Tour, Tour 2, Künstler-Touren) – der beste Wert zählt
@@ -70,6 +70,13 @@ const Sync = (() => {
       for (const [k, [r, n]] of Object.entries(b.types || {})) { const t = types[k] || [0, 0]; types[k] = [t[0] + r, t[1] + n]; }
       return { games: a.games + b.games, right: a.right + b.right, wrong: a.wrong + b.wrong, best: Math.max(a.best || 0, b.best || 0),
         streak: Math.max(a.streak || 0, b.streak || 0), sd: Math.max(a.sd || 0, b.sd || 0), types };
+    },
+    // Hidden Track: g/d = je Genre/Jahrzehnt [gelöst, gespielt], best = längste Serie gelöster Fälle, run = laufende (nur je Gerät sinnvoll)
+    'ht.stats': (a, b) => {
+      const pairs = (x = {}, y = {}) => { const o = { ...x }; for (const [k, [r, n]] of Object.entries(y)) { const t = o[k] || [0, 0]; o[k] = [t[0] + r, t[1] + n]; } return o; };
+      const o = { run: Math.max(a.run || 0, b.run || 0), best: Math.max(a.best || 0, b.best || 0), g: pairs(a.g, b.g), d: pairs(a.d, b.d) };
+      for (const k of ['rounds', 'cases', 'solved', 'hints', 'wrong', 'one']) o[k] = (a[k] || 0) + (b[k] || 0);
+      return o;
     },
   };
   const ALPHA = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ'; // ohne 0/O und 1/I – nicht verwechselbar
@@ -416,6 +423,7 @@ const Sync = (() => {
       const g = dayOf();
       for (const d of [g, prevDay(g)]) { const r = ls.get('gr.daily.' + d, null); if (r?.done && !r.late && Number.isInteger(r.final)) out.push({ game: 'gold-record', day: d, score: r.final }); }
       for (const d of [t, prevDay(t)]) { const r = ls.get('hom.daily.' + d, null); if (r?.done && !r.late && Number.isInteger(r.score)) out.push({ game: 'hit-or-miss', day: d, score: r.score }); }
+      for (const d of [t, prevDay(t)]) { const r = ls.get('ht.daily.' + d, null); if (r?.done && !r.late && Number.isInteger(r.score)) out.push({ game: 'hidden-track', day: d, score: r.score }); }
       return out;
     },
     // Highscores: nur Songauswahl „Alle“ (vergleichbar), je Stufe und Modus
@@ -429,6 +437,7 @@ const Sync = (() => {
       const sum = m => Object.values(m || {}).reduce((a, n) => a + (+n || 0), 0), otMain = sum(ls.get('ot.stars', null));
       out.push({ game: 'on-tour', cat: 'main', score: otMain }, { game: 'on-tour', cat: 'all', score: otMain + sum(ls.get('ot.astars', null)) });
       for (const m of ['60s', 'sd']) for (const d of ['easy', 'normal', 'hard']) out.push({ game: 'hit-or-miss', cat: `${m}.${d}`, score: ls.get(`hom.best.${m}.${d}`, 0) });   // Punkte (60 s) bzw. richtig in Folge
+      for (const d of ['easy', 'normal', 'hard']) out.push({ game: 'hidden-track', cat: d, score: ls.get(`ht.best.all.${d}`, 0) });   // nur „Gemischt“
       // Needle Drop: Rekord je Kategorie und Stufe – nur vergleichbare Regeln (10 Songs, Klassisch, Suchen, Standard)
       for (const c of ND_CATS) for (const d of ['easy', 'normal', 'hard']) out.push({ game: 'needle-drop', cat: `${c}.${d}.5`, score: ls.get(`mq.best2.${c}.${d}.5.classic.search`, 0) });   // 5 Songs (seit 28.11.2026; Bestenliste neu, alte 10-Song-Kategorien ohne „.5“)
       return out.filter(x => Number.isInteger(x.score) && x.score > 0);
@@ -436,9 +445,10 @@ const Sync = (() => {
     // Laufende Serie der Tages-Challenge
     streak: () => {
       const L = ls.get('mq.daily', {}) || {}, dl = ls.get('gr.dailyLog', {}) || {};
-      const hl = ls.get('hom.dailyLog', {}) || {};
+      const hl = ls.get('hom.dailyLog', {}) || {}, tl = ls.get('ht.dailyLog', {}) || {};
       return [{ game: 'needle-drop', score: streakOf(d => L[d] && !L[d].late, dayOf('Europe/Berlin')) }, { game: 'gold-record', score: streakOf(d => d in dl, dayOf()) },
-        ...(Object.keys(hl).length ? [{ game: 'hit-or-miss', score: streakOf(d => d in hl, dayOf('Europe/Berlin')) }] : [])];
+        ...(Object.keys(hl).length ? [{ game: 'hit-or-miss', score: streakOf(d => d in hl, dayOf('Europe/Berlin')) }] : []),
+        ...(Object.keys(tl).length ? [{ game: 'hidden-track', score: streakOf(d => d in tl, dayOf('Europe/Berlin')) }] : [])];
     },
   };
   let boardBusy = null;
